@@ -1,0 +1,16 @@
+{
+  "code": "LAUNCH",
+  "name": "Launch of Wind Energy Development in Uganda",
+  "shortName": "Launch",
+  "venue": "",
+  "startDate": "2026-12-31",
+  "endDate": "2026-12-31",
+  "timezone": "Africa/Kampala",
+  "checkinOpens": "07:00",
+  "checkinCloses": "18:00",
+  "certificateMinDays": 1,
+  "designKey": "wind26",
+  "contactEmail": "",
+  "quizOpens": "",
+  "organiser": "National Renewable Energy Platform (NREP)"
+}

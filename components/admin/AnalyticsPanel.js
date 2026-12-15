@@ -8,7 +8,7 @@ import { groupOrganisations } from "@/lib/shared/org.mjs"
 import { GENDERS } from "@/lib/shared/validation.mjs"
 import Icon from "./Icon"
 import { Columns, useTip } from "./Charts"
-import { plural } from "./Dialog"
+import Dialog, { plural } from "./Dialog"
 
 // Two series (pre and post quiz) checked for colour-blind separation and contrast on white.
 const SERIES = ["#00809a", "#bf6800"]
@@ -27,6 +27,8 @@ export default function AnalyticsPanel({ event, attendees, quizzes }) {
   const [results, setResults] = useState({}) // quizId -> Map(attendeeId -> percent)
   const [view, setView] = useState({ day: null, came: true, count: null }) // the "Who came" list
   const whoRef = useRef(null)
+  const [printOpen, setPrintOpen] = useState(false)
+  const [printWith, setPrintWith] = useState({ who: false, people: false })
   const showWho = (next) => { setView(next); whoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }) }
 
   // Scores per person, for the distribution chart and the people table.
@@ -105,12 +107,22 @@ export default function AnalyticsPanel({ event, attendees, quizzes }) {
 
   // The browser's print dialog saves the page as it is now, filters and all, as a PDF.
   // The file name follows the page title, so it says what was selected.
+  // Names and individual marks are left out unless ticked, so a shared PDF holds only totals and charts.
   function printPdf() {
+    const root = document.documentElement
     const title = document.title
     const parts = [orgLabel, genderLabel, segment?.label].filter(Boolean).map((s) => s.replace(/[^\w\s-]/g, "").trim())
+    setPrintOpen(false)
+    root.dataset.printWho = printWith.who ? "yes" : "no"
+    root.dataset.printPeople = printWith.people ? "yes" : "no"
     document.title = [`${event.code} analytics`, ...parts].join(" - ")
-    window.addEventListener("afterprint", () => { document.title = title }, { once: true })
-    window.print()
+    window.addEventListener("afterprint", () => {
+      document.title = title
+      delete root.dataset.printWho
+      delete root.dataset.printPeople
+    }, { once: true })
+    // Let the dialog close before the page is captured.
+    setTimeout(() => window.print(), 150)
   }
 
   function downloadCsv() {
@@ -137,7 +149,7 @@ export default function AnalyticsPanel({ event, attendees, quizzes }) {
           </p>
         </div>
         <div className="row no-print">
-          <button type="button" className="secondary" style={{ alignSelf: "flex-end" }} onClick={printPdf}><Icon name="download" />Download PDF</button>
+          <button type="button" className="secondary" style={{ alignSelf: "flex-end" }} onClick={() => setPrintOpen(true)}><Icon name="download" />Download PDF</button>
         <label className="an-filter" htmlFor="an-gender">Gender
           <select id="an-gender" value={gender} onChange={(e) => { setGender(e.target.value); setSegment(null) }}>
             <option value="">Everyone ({inOrg.length})</option>
@@ -272,7 +284,7 @@ export default function AnalyticsPanel({ event, attendees, quizzes }) {
         </section>
       )}
 
-      <section className="stack" style={{ gap: 10 }}>
+      <section className="stack print-people" style={{ gap: 10 }}>
         <div className="row spread">
           <div className="row">
             <h2>{plural(people.length, "person", "people")}</h2>
@@ -281,7 +293,7 @@ export default function AnalyticsPanel({ event, attendees, quizzes }) {
             {segment && <button type="button" className="an-chip on" onClick={() => setSegment(null)}>{segment.label}<Icon name="x" size={14} /></button>}
           </div>
           <div className="row no-print">
-            <button type="button" className="secondary" onClick={printPdf}><Icon name="download" />PDF of this page</button>
+            <button type="button" className="secondary" onClick={() => setPrintOpen(true)}><Icon name="download" />PDF of this page</button>
             <button type="button" className="secondary" onClick={downloadCsv} disabled={!people.length}><Icon name="download" />CSV of this list</button>
           </div>
         </div>
@@ -324,6 +336,25 @@ export default function AnalyticsPanel({ event, attendees, quizzes }) {
           </table>
         </div>
       </section>
+
+      <Dialog open={printOpen} title="What goes in the PDF?" onClose={() => setPrintOpen(false)}>
+        <div className="stack">
+          <p className="small">Always included: the totals, attendance by day, arrival times, women and men, organisations and the quiz score chart, with no names.</p>
+          <label className="row" style={{ gap: 8, fontWeight: 400 }}>
+            <input type="checkbox" checked={printWith.who} onChange={(e) => setPrintWith({ ...printWith, who: e.target.checked })} />
+            <span><b>Who came</b>: names and organisations, no contacts</span>
+          </label>
+          <label className="row" style={{ gap: 8, fontWeight: 400 }}>
+            <input type="checkbox" checked={printWith.people} onChange={(e) => setPrintWith({ ...printWith, people: e.target.checked })} />
+            <span><b>People table</b>: each person&apos;s quiz marks</span>
+          </label>
+          {printWith.people && <p className="notice warn small">Individual marks will be in the PDF. Don&apos;t share it outside the team.</p>}
+          <div className="dialog-foot">
+            <button type="button" className="secondary" onClick={() => setPrintOpen(false)}>Cancel</button>
+            <button type="button" onClick={printPdf}><Icon name="download" />Save as PDF</button>
+          </div>
+        </div>
+      </Dialog>
     </>
   )
 }
@@ -351,7 +382,7 @@ function WhoCame({ refEl, event, people, view, setView }) {
     : `${view.came ? "Came on" : "Didn't come on"} day ${day}`
 
   return (
-    <section className="card stack" ref={refEl} style={{ scrollMarginTop: 80 }}>
+    <section className="card stack print-who" ref={refEl} style={{ scrollMarginTop: 80 }}>
       <div className="card-head">
         <h2>Who came</h2>
         <span className="small muted">of {plural(people.length, "registered person", "registered people")}</span>

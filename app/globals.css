@@ -332,6 +332,9 @@ dialog::backdrop { background: rgba(10, 24, 30, 0.45); backdrop-filter: blur(2px
   .shell { display: block; }
   /* PDFs get passed around: no phone numbers or emails in them. */
   .sidebar, .no-print, .who-contact { display: none !important; }
+  /* Names and individual marks print only when ticked in the PDF dialog. */
+  /* Ctrl+P without the dialog leaves them out too. */
+  html:not([data-print-who="yes"]) .print-who, html:not([data-print-people="yes"]) .print-people { display: none !important; }
   .print-only { display: block; }
   .main-inner { padding: 0; max-width: none; }
   .card, .stat, .who-card, tr { break-inside: avoid; }
