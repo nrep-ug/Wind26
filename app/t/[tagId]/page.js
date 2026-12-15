@@ -20,7 +20,7 @@ export default async function TagPage({ params }) {
       <header className="stack" style={{ gap: 2 }}>
         <p className="eyebrow">{event.shortName || event.name}</p>
         <h1>{attendee.fullName}</h1>
-        <p className="muted small">{formatDate(event.startDate)} – {formatDate(event.endDate)}{event.venue ? ` · ${event.venue}` : ""}</p>
+        <p className="muted small">{formatDate(event.startDate)}{event.endDate !== event.startDate ? ` – ${formatDate(event.endDate)}` : ""}{event.venue ? ` · ${event.venue}` : ""}</p>
       </header>
 
       {quizzes.map((q) => (
@@ -35,7 +35,7 @@ export default async function TagPage({ params }) {
 
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="tag-image" src={`/api/public/tags/${attendee.tagId}/png`} width={1240} height={1748} alt={`Badge for ${attendee.fullName}`} />
-      <p className="muted small">Show the QR code at the registration desk each morning.</p>
+      <p className="muted small">Show the QR code at the registration desk {event.startDate === event.endDate ? "when you arrive" : "each morning"}.</p>
       <a className="button secondary" href={`/api/public/tags/${attendee.tagId}/png?download=1`}>Save badge</a>
     </main>
   )

@@ -54,7 +54,7 @@ export default function CertificatesPanel({ event, attendees, reload }) {
       <div className="page-head">
         <div>
           <h1>Certificates</h1>
-          <p>For attendees present at least {event.certificateMinDays} of {event.days.length} days</p>
+          <p>{event.certificateMinDays > 0 ? `For attendees present at least ${event.certificateMinDays} of ${event.days.length} days` : "This event doesn't give certificates."}</p>
         </div>
       </div>
 

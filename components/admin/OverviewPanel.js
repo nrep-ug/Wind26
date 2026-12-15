@@ -40,9 +40,9 @@ export default function OverviewPanel({ event, attendees, quizzes, go }) {
     },
     {
       title: "Send certificates",
-      detail: certsSent ? `${certsSent} sent · ${eligible.length} eligible`
+      detail: event.certificateMinDays === 0 ? "This event doesn't give certificates." : certsSent ? `${certsSent} sent · ${eligible.length} eligible`
         : `On ${formatDate(lastDay.date)}, after the last check-in. ${event.certificateMinDays} of ${event.days.length} days needed.`,
-      done: eligible.length > 0 && certsSent >= eligible.length, page: "certificates", action: "Certificates",
+      done: event.certificateMinDays === 0 || eligible.length > 0 && certsSent >= eligible.length, page: "certificates", action: "Certificates",
     },
   ]
   const current = steps.findIndex((s) => !s.done)

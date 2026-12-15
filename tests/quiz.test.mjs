@@ -194,3 +194,13 @@ test("each attendee gets their own question order, and answers are marked agains
   assert.equal(scoreAnswers(questions, a.toSaved(oneWrong)).score, 11)
   assert.equal(scoreAnswers(questions, a.toSaved([0, 1])).ok, false, "a short answer list is still rejected")
 })
+
+test("a one-day event without quiz or certificates gets a badge email that mentions neither", async () => {
+  const { tagEmail } = await import("../lib/server/emails/templates.mjs")
+  const event = { name: "Launch", startDate: "2026-12-16", endDate: "2026-12-16", timezone: "Africa/Kampala", checkinOpens: "07:00", certificateMinDays: 0 }
+  const mail = tagEmail({ event, attendee: { fullName: "Grace" }, link: "https://x.test/t/abc", quizLink: null, attached: false })
+  for (const part of [mail.text, mail.html]) {
+    assert.doesNotMatch(part, /quiz|certificate|each morning|each day/i)
+    assert.match(part, /on Wednesday 16 December 2026/)
+  }
+})
